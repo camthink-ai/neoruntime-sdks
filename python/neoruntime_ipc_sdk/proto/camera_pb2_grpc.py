@@ -70,6 +70,16 @@ class CameraControlStub(object):
                 request_serializer=camera__pb2.Empty.SerializeToString,
                 response_deserializer=camera__pb2.ISPConfigResponse.FromString,
                 _registered_method=True)
+        self.GetAutoIrisStatus = channel.unary_unary(
+                '/aipc.camera.CameraControl/GetAutoIrisStatus',
+                request_serializer=camera__pb2.Empty.SerializeToString,
+                response_deserializer=camera__pb2.AutoIrisStatus.FromString,
+                _registered_method=True)
+        self.SetAutoIrisEnabled = channel.unary_unary(
+                '/aipc.camera.CameraControl/SetAutoIrisEnabled',
+                request_serializer=camera__pb2.AutoIrisEnableRequest.SerializeToString,
+                response_deserializer=camera__pb2.AutoIrisEnableResponse.FromString,
+                _registered_method=True)
         self.GetTransformConfig = channel.unary_unary(
                 '/aipc.camera.CameraControl/GetTransformConfig',
                 request_serializer=camera__pb2.Empty.SerializeToString,
@@ -451,6 +461,19 @@ class CameraControlServicer(object):
     def GetISPConfig(self, request, context):
         """Get current ISP configuration
         """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def GetAutoIrisStatus(self, request, context):
+        """Auto iris (AF0832 physical aperture)
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def SetAutoIrisEnabled(self, request, context):
+        """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
@@ -949,6 +972,16 @@ def add_CameraControlServicer_to_server(servicer, server):
                     servicer.GetISPConfig,
                     request_deserializer=camera__pb2.Empty.FromString,
                     response_serializer=camera__pb2.ISPConfigResponse.SerializeToString,
+            ),
+            'GetAutoIrisStatus': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetAutoIrisStatus,
+                    request_deserializer=camera__pb2.Empty.FromString,
+                    response_serializer=camera__pb2.AutoIrisStatus.SerializeToString,
+            ),
+            'SetAutoIrisEnabled': grpc.unary_unary_rpc_method_handler(
+                    servicer.SetAutoIrisEnabled,
+                    request_deserializer=camera__pb2.AutoIrisEnableRequest.FromString,
+                    response_serializer=camera__pb2.AutoIrisEnableResponse.SerializeToString,
             ),
             'GetTransformConfig': grpc.unary_unary_rpc_method_handler(
                     servicer.GetTransformConfig,
@@ -1476,6 +1509,60 @@ class CameraControl(object):
             '/aipc.camera.CameraControl/GetISPConfig',
             camera__pb2.Empty.SerializeToString,
             camera__pb2.ISPConfigResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GetAutoIrisStatus(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aipc.camera.CameraControl/GetAutoIrisStatus',
+            camera__pb2.Empty.SerializeToString,
+            camera__pb2.AutoIrisStatus.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def SetAutoIrisEnabled(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aipc.camera.CameraControl/SetAutoIrisEnabled',
+            camera__pb2.AutoIrisEnableRequest.SerializeToString,
+            camera__pb2.AutoIrisEnableResponse.FromString,
             options,
             channel_credentials,
             insecure,
