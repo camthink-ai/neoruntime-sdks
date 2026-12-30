@@ -69,7 +69,8 @@ class _DspArea(DeviceTestCase):
         for w in caught:
             if issubclass(w.category, UserWarning) and "fallback" in str(w.message):
                 note = str(w.message)
-        self.evidence(used_hw=self.client.last_used_hw, fallback_warning=note)
+        client = getattr(fn, "__self__", self.client)
+        self.evidence(used_hw=client.last_used_hw, fallback_warning=note)
         return result
 
 
@@ -235,7 +236,10 @@ class T07EncodeJpeg(_DspArea):
         fresh = DspClient()
         try:
             jpeg = self._run(fresh.encode_jpeg_hw, _nv12(128, 128), 80,
-                             fmt=FMT, label="encode_jpeg_hw_after_reinit")
+                             fmt=FMT, cpu_fallback=False,
+                             label="encode_jpeg_hw_after_reinit")
+            self.assertIs(fresh.last_used_hw, True,
+                          "post-reinit JPEG encode did not use hardware path")
         finally:
             fresh.close()
         self.evidence(bytes=len(jpeg), magic=jpeg[:2].hex())
