@@ -137,6 +137,40 @@ class ISPConfigResponse(_message.Message):
     current: ISPUpdateRequest
     def __init__(self, success: bool = ..., message: _Optional[str] = ..., current: _Optional[_Union[ISPUpdateRequest, _Mapping]] = ...) -> None: ...
 
+class AutoIrisStatus(_message.Message):
+    __slots__ = ("enabled", "exposure_time_us", "gain", "iris_target", "iris_adc", "state", "reason")
+    ENABLED_FIELD_NUMBER: _ClassVar[int]
+    EXPOSURE_TIME_US_FIELD_NUMBER: _ClassVar[int]
+    GAIN_FIELD_NUMBER: _ClassVar[int]
+    IRIS_TARGET_FIELD_NUMBER: _ClassVar[int]
+    IRIS_ADC_FIELD_NUMBER: _ClassVar[int]
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    REASON_FIELD_NUMBER: _ClassVar[int]
+    enabled: bool
+    exposure_time_us: int
+    gain: int
+    iris_target: int
+    iris_adc: int
+    state: str
+    reason: str
+    def __init__(self, enabled: bool = ..., exposure_time_us: _Optional[int] = ..., gain: _Optional[int] = ..., iris_target: _Optional[int] = ..., iris_adc: _Optional[int] = ..., state: _Optional[str] = ..., reason: _Optional[str] = ...) -> None: ...
+
+class AutoIrisEnableRequest(_message.Message):
+    __slots__ = ("enabled",)
+    ENABLED_FIELD_NUMBER: _ClassVar[int]
+    enabled: bool
+    def __init__(self, enabled: bool = ...) -> None: ...
+
+class AutoIrisEnableResponse(_message.Message):
+    __slots__ = ("success", "message", "status")
+    SUCCESS_FIELD_NUMBER: _ClassVar[int]
+    MESSAGE_FIELD_NUMBER: _ClassVar[int]
+    STATUS_FIELD_NUMBER: _ClassVar[int]
+    success: bool
+    message: str
+    status: AutoIrisStatus
+    def __init__(self, success: bool = ..., message: _Optional[str] = ..., status: _Optional[_Union[AutoIrisStatus, _Mapping]] = ...) -> None: ...
+
 class TransformConfig(_message.Message):
     __slots__ = ("rotation", "flip", "dewarp", "grayscale", "dis", "eis")
     ROTATION_FIELD_NUMBER: _ClassVar[int]
@@ -1174,4 +1208,4 @@ class InjectionStatusResponse(_message.Message):
     session_id: str
     in_flight_buffer_ids: _containers.RepeatedScalarFieldContainer[int]
     reports_in_flight_buffers: bool
-    def __init__(self, success: bool = ..., message: _Optional[str] = ..., active: bool = ..., mode: _Optional[_Union[InjectionMode, str]] = ..., frames_injected: _Optional[int] = ..., frames_dropped: _Optional[int] = ..., queue_depth: _Optional[int] = ..., session_id: _Optional[str] = ..., in_flight_buffer_ids: _Optional[_Iterable[int]] = ..., reports_in_flight_buffers: _Optional[bool] = ...) -> None: ...
+    def __init__(self, success: bool = ..., message: _Optional[str] = ..., active: bool = ..., mode: _Optional[_Union[InjectionMode, str]] = ..., frames_injected: _Optional[int] = ..., frames_dropped: _Optional[int] = ..., queue_depth: _Optional[int] = ..., session_id: _Optional[str] = ..., in_flight_buffer_ids: _Optional[_Iterable[int]] = ..., reports_in_flight_buffers: bool = ...) -> None: ...

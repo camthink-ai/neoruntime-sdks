@@ -33,7 +33,13 @@ copy_proto() {
 generate_python_proto() {
     local proto_dir="$1"
     local proto_file="$2"
+    local stem="${proto_file%.proto}"
     local grpc_include
+    local pyi_args=()
+
+    if [ -f "$PROTO_OUT/${stem}_pb2.pyi" ]; then
+        pyi_args=(--pyi_out="$PROTO_OUT")
+    fi
 
     grpc_include="$("$PYTHON" - <<'PY'
 from pathlib import Path
@@ -50,6 +56,7 @@ PY
             -I "$grpc_include" \
             --python_out="$PROTO_OUT" \
             --grpc_python_out="$PROTO_OUT" \
+            ${pyi_args[@]+"${pyi_args[@]}"} \
             "$proto_file"
     )
 }
