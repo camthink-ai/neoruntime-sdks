@@ -69,7 +69,8 @@ class _DspArea(DeviceTestCase):
         for w in caught:
             if issubclass(w.category, UserWarning) and "fallback" in str(w.message):
                 note = str(w.message)
-        self.evidence(used_hw=self.client.last_used_hw, fallback_warning=note)
+        client = getattr(fn, "__self__", self.client)
+        self.evidence(used_hw=client.last_used_hw, fallback_warning=note)
         return result
 
 
@@ -199,6 +200,49 @@ class T07EncodeJpeg(_DspArea):
         with open(path, "wb") as fh:
             fh.write(jpeg)
         self.evidence(bytes=len(jpeg), magic=jpeg[:2].hex(), saved=path)
+        self.assertEqual(jpeg[:2], b"\xff\xd8", "not a JPEG (no SOI)")
+        self.assertGreater(len(jpeg), 100)
+
+    def test_02_encode_jpeg_hw_after_pipeline_reinit(self):
+        """F5 regression: the standalone JPEG HW encoder must survive a
+        rotation_full_reinit. set_transform(rotation±1) destructs and
+        rebuilds medialib, which nulls the plugin's interactor slot; a
+        re-created JPEG ctx then re-registers the standalone interactor
+        and, on unfixed builds, trips the vendor registry uniqueness
+        check ("ConfigManagerInteractor::create failed (1)") forever —
+        only a daemon restart revived it. The 128x128 shot forces a ctx
+        rebuild (the daemon caches per WxH:fmt:q) instead of riding the
+        64x64 cache from test_01."""
+        from neoruntime_ipc_sdk import CameraClient, TransformConfig
+
+        self.mark("DspClient.encode_jpeg_hw after pipeline reinit")
+        warm = self._run(self.client.encode_jpeg_hw, _nv12(W, H), 80,
+                         fmt=FMT, label="encode_jpeg_hw_warm")
+        self.assertEqual(warm[:2], b"\xff\xd8")
+
+        camera = CameraClient()
+        try:
+            original = camera.get_transform()
+            camera.set_transform(TransformConfig(
+                rotation=(original.rotation + 1) % 4, flip=original.flip,
+                dewarp=original.dewarp, grayscale=original.grayscale))
+            camera.set_transform(original)
+        finally:
+            camera.close()
+        self.evidence(restored_rotation=original.rotation)
+
+        # Fresh client: the reinit restarted the fd publisher, so sockets
+        # opened before it are dead (BrokenPipe on next exchange).
+        fresh = DspClient()
+        try:
+            jpeg = self._run(fresh.encode_jpeg_hw, _nv12(128, 128), 80,
+                             fmt=FMT, cpu_fallback=False,
+                             label="encode_jpeg_hw_after_reinit")
+            self.assertIs(fresh.last_used_hw, True,
+                          "post-reinit JPEG encode did not use hardware path")
+        finally:
+            fresh.close()
+        self.evidence(bytes=len(jpeg), magic=jpeg[:2].hex())
         self.assertEqual(jpeg[:2], b"\xff\xd8", "not a JPEG (no SOI)")
         self.assertGreater(len(jpeg), 100)
 
